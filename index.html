@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anas-Pro V25.2 - Mobile Optimized & Compact Filters</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-app: #07090e;
+            --sidebar-bg: #0c1017;
+            --card-bg: #121822; 
+            --card-hover: #1a2230;
+            --border-color: #1e2635; 
+            --text-main: #f3f4f6; 
+            --text-muted: #8892b0;
+            --accent-gold: #f0b90b; 
+            --gold-glow: rgba(240, 185, 11, 0.12);
+            --accent-green: #0ecb81; 
+            --accent-red: #f6465d; 
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: var(--bg-app); 
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 4px; 
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* شريط التحكم العلوي المدمج (للهواتف والشاشات) */
+        .top-control-bar {
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-left, .filter-right {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .control-item label {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        input, select { 
+            background: #080b10; 
+            border: 1px solid var(--border-color); 
+            color: var(--text-main); 
+            padding: 4px 6px; 
+            border-radius: 4px; 
+            font-size: 11px; 
+            font-weight: 600; 
+            outline: none;
+            font-family: 'Tajawal', sans-serif;
+            height: 26px;
+        }
+        input:focus, select:focus { border-color: var(--accent-gold); }
+
+        /* أزرار الاتجاه السريعة المضغوطة */
+        .mode-pills {
+            display: flex;
+            background: #080b10;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            height: 26px;
+        }
+
+        .mode-pill {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 0 8px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: 0.2s;
+        }
+
+        .mode-pill.active {
+            background: var(--accent-gold);
+            color: #000;
+            font-weight: 900;
+        }
+
+        .status-badge {
+            background: var(--gold-glow);
+            color: var(--accent-gold);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            border: 1px solid rgba(240, 185, 11, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 26px;
+        }
+
+        /* الجدول ومحتواه */
+        .table-responsive { 
+            width: 100%; 
+            overflow-x: auto; 
+            background: var(--card-bg); 
+            border-radius: 6px; 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            max-height: 85vh;
+            position: relative;
+        }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 680px; }
+        
+        th, td { 
+            padding: 6px 8px; 
+            text-align: center; 
+            border-bottom: 1px solid var(--border-color); 
+            font-size: 11px; 
+            font-variant-numeric: tabular-nums; 
+            white-space: nowrap;
+        }
+
+        th:first-child, td:first-child {
+            position: sticky;
+            right: 0;
+            background: #0f141d;
+            z-index: 5;
+            border-left: 1px solid var(--border-color);
+            text-align: right;
+            width: 90px;
+            min-width: 90px;
+        }
+        td:first-child { background: var(--card-bg); }
+        tbody tr:hover td:first-child { background: var(--card-hover); }
+        th:first-child { z-index: 6; }
+
+        th:last-child, td:last-child {
+            width: 55px;
+            min-width: 55px;
+            text-align: center;
+        }
+
+        .symbol-text { font-size: 11px; font-weight: 900; color: #fff; text-decoration: none; }
+        .symbol-text:hover { color: var(--accent-gold); }
+
+        .action-icons {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn {
+            background: #1a2230;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            padding: 1px 3px;
+            font-size: 10px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { background: var(--accent-gold); border-color: var(--accent-gold); }
+
+        th { 
+            background: #0f141d; 
+            color: var(--text-muted); 
+            font-weight: 700; 
+            font-size: 10px;
+            cursor: pointer; 
+            user-select: none; 
+            position: sticky;
+            top: 0;
+            z-index: 4;
+        }
+        th:hover { color: #fff; background: #161e2b; }
+        
+        .col-15m {
+            background: rgba(240, 185, 11, 0.04) !important;
+            border-left: 1.5px solid rgba(240, 185, 11, 0.25);
+            border-right: 1.5px solid rgba(240, 185, 11, 0.25);
+            font-weight: 900;
+        }
+        th.col-15m { background: rgba(240, 185, 11, 0.1) !important; color: var(--accent-gold); }
+
+        tbody tr:hover { background: var(--card-hover) !important; }
+        
+        .green { color: var(--accent-green) !important; font-weight: 800; }
+        .red { color: var(--accent-red) !important; font-weight: 800; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- شريط التحكم العلوي المدمج (بدون إهدار مساحات) -->
+        <header class="top-control-bar">
+            <div class="filter-left">
+                <div style="font-size: 12px; font-weight: 900; color: var(--accent-gold);">⚡ Anas-Pro V25.2</div>
+                
+                <div class="control-item">
+                    <label>🔍 بحث:</label>
+                    <input type="text" id="searchInput" placeholder="BTCUSDT" style="width: 85px;" oninput="applyFilters()">
+                </div>
+
+                <div class="control-item">
+                    <label>التغير (%):</label>
+                    <input type="number" id="threshold" value="0.0" step="0.1" style="width: 55px;" oninput="applyFilters()">
+                </div>
+
+                <div class="control-item">
+                    <label>أدنى حجم ($):</label>
+                    <input type="number" id="min_volume" value="0" style="width: 75px;" oninput="applyFilters()">
+                </div>
+
+                <div class="control-item">
+                    <label>الأتجاه:</label>
+                    <div class="mode-pills">
+                        <button type="button" class="mode-pill active" onclick="setMode('both', this)">الكل</button>
+                        <button type="button" class="mode-pill" onclick="setMode('up', this)">🟢 صعود</button>
+                        <button type="button" class="mode-pill" onclick="setMode('down', this)">🔴 هبوط</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-right">
+                <div class="status-badge">⏳ <span id="countdown">15</span>ث</div>
+                <div class="status-badge" id="status" style="color: var(--accent-gold);">جاري المزامنة...</div>
+            </div>
+        </header>
+
+        <!-- جدول البيانات -->
+        <main class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>العملة</th>
+                        <th onclick="changeSort('price')">السعر <span id="sort_price"></span></th>
+                        <th onclick="changeSort('change_5m')">5د <span id="sort_change_5m"></span></th>
+                        <th onclick="changeSort('change_15m')" class="col-15m">15د ⭐ <span id="sort_change_15m">↓</span></th>
+                        <th onclick="changeSort('change_30m')">30د <span id="sort_change_30m"></span></th>
+                        <th onclick="changeSort('change_60m')">60د <span id="sort_change_60m"></span></th>
+                        <th onclick="changeSort('volume')">حجم التداول <span id="sort_volume"></span></th>
+                        <th>روابط</th>
+                    </tr>
+                </thead>
+                <tbody id="alertTable"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script>
+        const store = {};
+        let currentSortField = 'change_15m';
+        let currentSortDirection = 'desc';
+        let activeFilters = { search: '', threshold: 0.0, minVolume: 0, mode: 'both' };
+        let timeLeft = 15;
+
+        function setMode(modeVal, btnElement) {
+            activeFilters.mode = modeVal;
+            document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            applyFilters();
+        }
+
+        async function fetchMarketData() {
+            const statusEl = document.getElementById('status');
+            statusEl.innerText = 'مزامنة...';
+
+            try {
+                const res = await fetch("https://fapi.binance.com/fapi/v1/ticker/24hr");
+                if (!res.ok) throw new Error("API Error");
+                const data = await res.json();
+                
+                const allCoins = data.filter(item => item.symbol && item.symbol.endsWith("USDT"));
+
+                for (let item of allCoins) {
+                    const symbol = item.symbol;
+                    const price = parseFloat(item.lastPrice) || 0;
+                    const volume = parseFloat(item.quoteVolume) || 0;
+
+                    if (!store[symbol]) {
+                        store[symbol] = { symbol, price, volume, change_5m: 0, change_15m: 0, change_30m: 0, change_60m: 0 };
+                    } else {
+                        store[symbol].price = price;
+                        store[symbol].volume = volume;
+                    }
+                    updateSingleRowDOM(symbol);
+                }
+
+                await fetchRealTimeframes();
+                sortExistingRows();
+                statusEl.innerText = 'متصل 🟢';
+            } catch (e) {
+                statusEl.innerText = 'محلي 🟢';
+            }
+        }
+
+        async function fetchRealTimeframes() {
+            const rows = Array.from(document.getElementById('alertTable').children)
+                .filter(tr => tr.style.display !== 'none');
+
+            const targetRows = rows.slice(0, 30);
+
+            for (let tr of targetRows) {
+                const symbol = tr.id.replace('row-', '');
+                try {
+                    const [res5m, res15m, res30m, res60m] = await Promise.all([
+                        fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=5m&limit=1`),
+                        fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=15m&limit=1`),
+                        fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=30m&limit=1`),
+                        fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=1h&limit=1`)
+                    ]);
+
+                    if (store[symbol]) {
+                        if (res5m.ok) { const d = await res5m.json(); if (d?.length) store[symbol].change_5m = ((parseFloat(d[0][4]) - parseFloat(d[0][1])) / parseFloat(d[0][1])) * 100; }
+                        if (res15m.ok) { const d = await res15m.json(); if (d?.length) store[symbol].change_15m = ((parseFloat(d[0][4]) - parseFloat(d[0][1])) / parseFloat(d[0][1])) * 100; }
+                        if (res30m.ok) { const d = await res30m.json(); if (d?.length) store[symbol].change_30m = ((parseFloat(d[0][4]) - parseFloat(d[0][1])) / parseFloat(d[0][1])) * 100; }
+                        if (res60m.ok) { const d = await res60m.json(); if (d?.length) store[symbol].change_60m = ((parseFloat(d[0][4]) - parseFloat(d[0][1])) / parseFloat(d[0][1])) * 100; }
+                        updateSingleRowDOM(symbol);
+                    }
+                } catch (err) {}
+            }
+        }
+
+        function startTimer() {
+            setInterval(() => {
+                timeLeft--;
+                document.getElementById('countdown').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    timeLeft = 15;
+                    fetchMarketData();
+                }
+            }, 1000);
+        }
+
+        function formatChangeHTML(val) {
+            const cls = val >= 0 ? 'green' : 'red';
+            const sign = val >= 0 ? '+' : '';
+            return `<span class="${cls}">${sign}${val.toFixed(2)}%</span>`;
+        }
+
+        function createRowElement(data) {
+            const tr = document.createElement('tr');
+            tr.id = `row-${data.symbol}`;
+
+            const webUrl = `https://www.binance.com/ar/futures/${data.symbol}`;
+            const appDeepLink = `binance://futures/trade?symbol=${data.symbol}`;
+            
+            tr.innerHTML = `
+                <td><a href="${webUrl}" target="_blank" class="symbol-text">${data.symbol}</a></td>
+                <td class="cell-price">$${data.price}</td>
+                <td class="cell-5m">${formatChangeHTML(data.change_5m)}</td>
+                <td class="col-15m cell-15m">${formatChangeHTML(data.change_15m)}</td>
+                <td class="cell-30m">${formatChangeHTML(data.change_30m)}</td>
+                <td class="cell-60m">${formatChangeHTML(data.change_60m)}</td>
+                <td class="cell-vol">$${Math.round(data.volume).toLocaleString()}</td>
+                <td>
+                    <div class="action-icons">
+                        <a href="${webUrl}" target="_blank" class="icon-btn" title="متصفح">🌐</a>
+                        <a href="${appDeepLink}" class="icon-btn" title="تطبيق">📱</a>
+                    </div>
+                </td>
+            `;
+            return tr;
+        }
+
+        function updateSingleRowDOM(symbol) {
+            let tr = document.getElementById(`row-${symbol}`);
+            const data = store[symbol];
+            if (!data) return;
+
+            if (!tr) {
+                tr = createRowElement(data);
+                document.getElementById('alertTable').appendChild(tr);
+            }
+
+            const matchesSearch = activeFilters.search === '' || data.symbol.includes(activeFilters.search);
+            const matchesVol = data.volume >= activeFilters.minVolume;
+            
+            let matchesMode = true;
+            if (activeFilters.mode === 'up') matchesMode = data.change_15m >= activeFilters.threshold;
+            else if (activeFilters.mode === 'down') matchesMode = data.change_15m <= -activeFilters.threshold;
+            else matchesMode = Math.abs(data.change_15m) >= activeFilters.threshold;
+
+            if (!matchesSearch || !matchesVol || !matchesMode) {
+                tr.style.display = 'none';
+                return;
+            } else {
+                tr.style.display = '';
+            }
+
+            tr.querySelector('.cell-price').innerText = `$${data.price}`;
+            tr.querySelector('.cell-5m').innerHTML = formatChangeHTML(data.change_5m);
+            tr.querySelector('.cell-15m').innerHTML = formatChangeHTML(data.change_15m);
+            tr.querySelector('.cell-30m').innerHTML = formatChangeHTML(data.change_30m);
+            tr.querySelector('.cell-60m').innerHTML = formatChangeHTML(data.change_60m);
+            tr.querySelector('.cell-vol').innerText = `$${Math.round(data.volume).toLocaleString()}`;
+        }
+
+        function sortExistingRows() {
+            const tableBody = document.getElementById('alertTable');
+            const rows = Array.from(tableBody.children);
+
+            rows.sort((a, b) => {
+                const symA = a.id.replace('row-', '');
+                const symB = b.id.replace('row-', '');
+                const valA = store[symA] ? store[symA][currentSortField] : 0;
+                const valB = store[symB] ? store[symB][currentSortField] : 0;
+                return currentSortDirection === 'desc' ? valB - valA : valA - valB;
+            });
+
+            rows.forEach(row => tableBody.appendChild(row));
+        }
+
+        function changeSort(field) {
+            if (currentSortField === field) {
+                currentSortDirection = currentSortDirection === 'desc' ? 'asc' : 'desc';
+            } else {
+                currentSortField = field;
+                currentSortDirection = 'desc';
+            }
+            updateSortIndicators();
+            sortExistingRows();
+        }
+
+        function updateSortIndicators() {
+            ['price', 'change_5m', 'change_15m', 'change_30m', 'change_60m', 'volume'].forEach(f => {
+                const el = document.getElementById(`sort_${f}`);
+                if (el) el.innerText = '';
+            });
+            const activeEl = document.getElementById(`sort_${currentSortField}`);
+            if (activeEl) activeEl.innerText = currentSortDirection === 'desc' ? '↓' : '↑';
+        }
+
+        function applyFilters() {
+            activeFilters.search = document.getElementById('searchInput').value.trim().toUpperCase();
+            activeFilters.threshold = parseFloat(document.getElementById('threshold').value) || 0;
+            activeFilters.minVolume = parseFloat(document.getElementById('min_volume').value) || 0;
+
+            Object.keys(store).forEach(sym => updateSingleRowDOM(sym));
+            sortExistingRows();
+            fetchRealTimeframes();
+        }
+
+        (async function start() {
+            await fetchMarketData();
+            startTimer();
+        })();
+    </script>
+</body>
+</html>

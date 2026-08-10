@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anas-Pro V45.0 - Ultimate Mobile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-app: #07090e;
+            --sidebar-bg: #0c1017;
+            --card-bg: #121822; 
+            --border-color: #1e2635; 
+            --text-main: #f3f4f6; 
+            --text-muted: #8892b0;
+            --accent-gold: #f0b90b; 
+            --gold-glow: rgba(240, 185, 11, 0.12);
+            --accent-green: #0ecb81; 
+            --accent-red: #f6465d; 
+            --accent-blue: #3b82f6;
+            --accent-purple: #a855f7;
+            --accent-orange: #f97316;
+            --accent-cyan: #06b6d4;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: var(--bg-app); 
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 2px; 
+            min-height: 100vh;
+        }
+
+        .app-container { display: flex; flex-direction: column; gap: 4px; max-width: 1650px; margin: 0 auto; }
+
+        /* 📌 شريط ملخص علوي مثبت عند التمرير */
+        .sticky-mini-bar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(12, 16, 23, 0.95); backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color); border-radius: 6px;
+            padding: 4px 8px; display: flex; align-items: center; justify-content: space-between;
+            font-size: 11px; font-weight: 800;
+        }
+
+        .top-control-bar {
+            background: var(--sidebar-bg); border: 1px solid var(--border-color); border-radius: 6px;
+            padding: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+            position: relative; overflow: hidden;
+        }
+
+        .refresh-progress-container {
+            width: 100%; height: 3px; background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px; overflow: hidden; margin-top: 2px;
+        }
+        .refresh-progress-bar {
+            height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent-gold), var(--accent-green));
+            transition: width 0.1s linear;
+        }
+
+        .filter-left, .filter-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; width: 100%; justify-content: space-between; }
+        @media (min-width: 768px) {
+            .filter-left, .filter-right { width: auto; justify-content: start; }
+        }
+
+        input[type="text"], select { 
+            background: #080b10; border: 1px solid var(--border-color); color: var(--text-main); 
+            padding: 2px 4px; border-radius: 4px; font-size: 11px; font-weight: 700; outline: none; height: 28px;
+        }
+
+        .slider-container {
+            display: flex; align-items: center; gap: 4px; background: #080b10; border: 1px solid var(--border-color);
+            padding: 2px 6px; border-radius: 4px; height: 28px;
+        }
+        .slider-container label { font-size: 10px; font-weight: 800; color: var(--accent-gold); white-space: nowrap; }
+        .radar-slider {
+            -webkit-appearance: none; appearance: none; width: 60px; height: 4px;
+            background: #1e2635; border-radius: 2px; outline: none; cursor: pointer;
+        }
+        .radar-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 12px; height: 12px;
+            border-radius: 50%; background: var(--accent-gold); cursor: pointer; border: 1px solid #000;
+        }
+        .slider-val { font-size: 10px; font-weight: 900; color: #fff; min-width: 28px; text-align: center; }
+
+        .mode-pills { display: flex; background: #080b10; border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; height: 28px; }
+        .mode-pill { background: transparent; border: none; color: var(--text-muted); font-size: 10px; font-weight: 700; padding: 0 6px; cursor: pointer; }
+        .mode-pill.active { background: var(--accent-gold); color: #000; font-weight: 900; }
+
+        .refresh-badge {
+            background: rgba(59, 130, 246, 0.1); color: var(--accent-blue); padding: 2px 6px; border-radius: 4px;
+            font-size: 10px; font-weight: 800; border: 1px solid rgba(59, 130, 246, 0.3); display: flex; align-items: center; gap: 2px; height: 28px;
+        }
+
+        .btn-action {
+            background: #1a2230; color: #fff; border: 1px solid var(--border-color);
+            padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 800; cursor: pointer; height: 28px;
+            display: flex; align-items: center; gap: 2px;
+        }
+        .btn-action.active { background: rgba(14, 203, 129, 0.2); border-color: var(--accent-green); color: var(--accent-green); }
+
+        .radar-grid { display: grid; grid-template-columns: 1fr; gap: 4px; transition: all 0.3s ease; }
+        @media (min-width: 992px) { .radar-grid { grid-template-columns: 1fr 1fr 1fr; } }
+        .radar-grid.collapsed { display: none !important; }
+
+        .radar-box {
+            background: #0e141f; border: 1px solid var(--border-color); border-radius: 6px; padding: 4px;
+            display: flex; flex-direction: column; gap: 2px; max-height: 100px; overflow: hidden;
+        }
+        .radar-box.pump { border-color: rgba(14, 203, 129, 0.3); }
+        .radar-box.dump { border-color: rgba(246, 70, 93, 0.3); }
+        .radar-box.volume { border-color: rgba(59, 130, 246, 0.4); }
+
+        .radar-header { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 900; }
+        
+        .radar-items { 
+            display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden;
+            white-space: nowrap; padding-bottom: 2px; scrollbar-width: thin;
+        }
+        .radar-items::-webkit-scrollbar { height: 2px; }
+        .radar-items::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+
+        .chip {
+            background: #162030; border: 1px solid var(--border-color); border-radius: 4px;
+            padding: 2px 4px; font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+        }
+        .chip-clickable { cursor: pointer; display: flex; align-items: center; gap: 2px; }
+        
+        .btn-remove-chip {
+            background: rgba(255, 255, 255, 0.1); color: var(--text-muted); border: none;
+            border-radius: 50%; width: 14px; height: 14px; font-size: 8px; display: flex;
+            align-items: center; justify-content: center; cursor: pointer; padding: 0;
+        }
+
+        .table-responsive { 
+            width: 100%; overflow-x: auto; background: var(--card-bg); 
+            border-radius: 6px; border: 1px solid var(--border-color); 
+        }
+        table { width: 100%; border-collapse: collapse; }
+        
+        th, td { 
+            padding: 4px 2px; 
+            text-align: center; 
+            border-bottom: 1px solid var(--border-color); 
+            font-size: 11px; 
+            font-variant-numeric: tabular-nums; 
+            white-space: nowrap; 
+        }
+
+        /* 🎨 خلفية داكنة غير شفافة وثابتة لعمود اسم العملة */
+        th:first-child, td:first-child { 
+            position: sticky; 
+            right: 0; 
+            background: #0f141d !important; 
+            z-index: 5; 
+            border-left: 1px solid var(--border-color);
+            text-align: right; 
+            padding-right: 4px;
+        }
+        td:first-child { background: #121822 !important; }
+
+        .cell-price { 
+            font-size: 10.5px !important; 
+            padding-left: 2px !important; 
+            padding-right: 2px !important;
+            color: #e2e8f0;
+        }
+
+        .symbol-text { font-size: 11.5px; font-weight: 900; color: #fff; cursor: pointer; }
+        .star-btn { cursor: pointer; font-size: 11px; margin-left: 2px; filter: grayscale(1); transition: 0.2s; }
+        .star-btn.fav { filter: grayscale(0); }
+
+        .col-15m { background: rgba(240, 185, 11, 0.04) !important; font-weight: 900; }
+        
+        .green { color: var(--accent-green) !important; font-weight: 800; }
+        .red { color: var(--accent-red) !important; font-weight: 800; }
+        .blue { color: var(--accent-blue) !important; font-weight: 800; }
+
+        .btn-trade {
+            background: var(--accent-gold); color: #000; border: none; padding: 2px 5px;
+            border-radius: 3px; font-weight: 900; font-size: 9.5px; cursor: pointer;
+        }
+
+        /* 📌 الشارات المحدثة بأسلوب مضغوط وألوان مخصصة للحالات الجديدة */
+        .badge-status { 
+            padding: 1px 4px !important; 
+            border-radius: 3px; 
+            font-size: 9.5px !important; 
+            font-weight: 800; 
+            display: inline-block;
+            line-height: 1.2;
+        }
+
+        .bg-breakout { background: rgba(240, 185, 11, 0.2); color: var(--accent-gold); border: 1px solid var(--accent-gold); }
+        .bg-breakdown { background: rgba(246, 70, 93, 0.25); color: #ff6b6b; border: 1px solid var(--accent-red); }
+        .bg-fakeout { background: rgba(246, 70, 93, 0.3); color: #f87171; border: 1px dashed var(--accent-red); }
+        .bg-whale { background: rgba(168, 85, 247, 0.2); color: var(--accent-purple); border: 1px solid var(--accent-purple); }
+        .bg-overbought { background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
+        .bg-oversold { background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
+        .bg-reversal-up { background: rgba(14, 203, 129, 0.2); color: var(--accent-green); border: 1px solid var(--accent-green); }
+        .bg-reversal-down { background: rgba(246, 70, 93, 0.2); color: var(--accent-red); border: 1px solid var(--accent-red); }
+        .bg-squeeze { background: rgba(136, 146, 176, 0.2); color: #cbd5e1; border: 1px solid var(--border-color); }
+        .bg-pump { background: rgba(14, 203, 129, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+        .bg-dump { background: rgba(246, 70, 93, 0.2); color: #f87171; border: 1px solid var(--accent-red); }
+        .bg-vol { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); border: 1px solid var(--accent-blue); }
+        .bg-absorption { background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+        .bg-trap { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px dashed #f472b6; }
+        .bg-normal { background: #1a2230; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- 📌 الشريط المثبت المصغر -->
+        <div class="sticky-mini-bar">
+            <div style="color: var(--accent-gold);">⚡ Anas-Pro V45.0</div>
+            <div>🔥 الفرص النشطة: <span id="activeSignalsCount" style="color: var(--accent-green);">0</span></div>
+            <div>⏱️ الشمعة: <span id="miniCandleTimer" style="color: #fff;">--:--</span></div>
+        </div>
+
+        <header class="top-control-bar">
+            <div class="filter-left">
+                <!-- 👁️ زر طي/إظهار الرادار -->
+                <button class="btn-action" id="toggleRadarsBtn" onclick="toggleRadars()">
+                    👁️ <span id="radarBtnText">إخفاء الرادار</span>
+                </button>
+
+                <button class="btn-action" id="audioBtn" onclick="toggleAudio()">
+                    <span id="audioIcon">🔇</span> <span id="audioText">الصوت</span>
+                </button>
+
+                <input type="text" id="searchInput" placeholder="🔍 بحث..." style="width: 70px;" oninput="applyFilters()">
+
+                <!-- 📋 قائمة كل الحالات الشاملة لفلترة دقيقة -->
+                <select id="statusFilterSelect" onchange="applyFilters()">
+                    <option value="ALL">كل الحالات 🎯</option>
+                    <option value="SIGNALS_ONLY">⚡ الفرص فقط</option>
+                    <option value="DUMP_SEVERE">💥 انهيار هابط حاد</option>
+                    <option value="PUMP_SEVERE">🚀 انفجار صاعد حاد</option>
+                    <option value="DUMP_HEAVY">🔻 بيع مكثف</option>
+                    <option value="PUMP_HEAVY">🔥 شراء قوي</option>
+                    <option value="FAKEOUT">⚠️ كسر وهمي</option>
+                    <option value="WHALE">🐋 تجميع حيتان</option>
+                    <option value="ABSORPTION">🛡️ امتصاص بيعي</option>
+                    <option value="TRAP">🪤 مصيدة ثيران/دببة</option>
+                    <option value="BREAKOUT">🎯 اختراق قمة</option>
+                    <option value="BREAKDOWN">🩸 كسر قاع</option>
+                    <option value="REVERSAL">🔀 ارتداد اتجاه</option>
+                    <option value="OVERBOUGHT">⚠️ تشبع شرائي</option>
+                    <option value="OVERSOLD">⚠️ تشبع بيعي</option>
+                    <option value="SQUEEZE">🗜️ ضغط سعري</option>
+                    <option value="VOLUME">📊 ارتفاع سيولة</option>
+                </select>
+
+                <div class="slider-container">
+                    <label>🎚️ نسبة:</label>
+                    <input type="range" id="radarSlider" class="radar-slider" min="0.5" max="10.0" step="0.1" value="2.0" oninput="onSliderChange(this.value)">
+                    <span class="slider-val" id="sliderValDisplay">2.0%</span>
+                </div>
+            </div>
+
+            <div class="filter-right">
+                <div class="mode-pills">
+                    <button type="button" class="mode-pill active" onclick="setMode('both', this)">الكل</button>
+                    <button type="button" class="mode-pill" onclick="setMode('fav', this)">⭐ المفضلات</button>
+                    <button type="button" class="mode-pill" onclick="setMode('up', this)">🟢 صعود</button>
+                    <button type="button" class="mode-pill" onclick="setMode('down', this)">🔴 هبوط</button>
+                </div>
+                
+                <div class="refresh-badge">🔄 <span id="refreshTimer">4ث</span></div>
+            </div>
+
+            <div class="refresh-progress-container">
+                <div class="refresh-progress-bar" id="progressBar"></div>
+            </div>
+        </header>
+
+        <!-- 🚀 شبكة الرادارات الثلاثة -->
+        <div class="radar-grid" id="radarGrid">
+            <div class="radar-box pump">
+                <div class="radar-header" style="color: var(--accent-green);">
+                    <span>🚀 رادار البامب (+<span id="pumpLabel">2.0</span>%):</span>
+                    <button onclick="clearLogs('pump')" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:10px;">🗑️</button>
+                </div>
+                <div class="radar-items" id="pumpLogContainer">
+                    <span style="font-size: 10px; color: var(--text-muted);">بانتظار حركة صعود...</span>
+                </div>
+            </div>
+
+            <div class="radar-box dump">
+                <div class="radar-header" style="color: var(--accent-red);">
+                    <span>💥 رادار الدامب (-<span id="dumpLabel">2.0</span>%):</span>
+                    <button onclick="clearLogs('dump')" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:10px;">🗑️</button>
+                </div>
+                <div class="radar-items" id="dumpLogContainer">
+                    <span style="font-size: 10px; color: var(--text-muted);">بانتظار حركة هبوط...</span>
+                </div>
+            </div>
+
+            <div class="radar-box volume">
+                <div class="radar-header" style="color: var(--accent-blue);">
+                    <span>📊 رادار السيولة (3.0x+):</span>
+                    <button onclick="clearLogs('vol')" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:10px;">🗑️</button>
+                </div>
+                <div class="radar-items" id="volLogContainer">
+                    <span style="font-size: 10px; color: var(--text-muted);">بانتظار السيولة...</span>
+                </div>
+            </div>
+        </div>
+
+        <main class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>العملة</th>
+                        <th onclick="changeSort('price')">السعر</th>
+                        <th onclick="changeSort('change_15m')" class="col-15m">تغير 15د ⭐ <span id="sort_change_15m">↓</span></th>
+                        <th>الحالة الأساسية</th>
+                        <th onclick="changeSort('volume')">حجم 24س</th>
+                        <th>التداول</th>
+                    </tr>
+                </thead>
+                <tbody id="alertTable"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script>
+        let radarTargetPct = 2.0;
+        let favorites = JSON.parse(localStorage.getItem('anas_favs') || '[]');
+
+        let pumpLogs = [];
+        let dumpLogs = [];
+        let volLogs = [];
+        const store = {};
+        let activeFilters = { search: '', mode: 'both', status: 'ALL' };
+        let currentSortField = 'change_15m';
+        let currentSortDirection = 'desc';
+        let isCoolingDown = false;
+        let audioEnabled = false;
+        let audioCtx = null;
+        let radarsCollapsed = false;
+
+        const REFRESH_INTERVAL_MS = 4000; 
+        let remainingTimeMs = REFRESH_INTERVAL_MS;
+
+        function toggleRadars() {
+            radarsCollapsed = !radarsCollapsed;
+            const grid = document.getElementById('radarGrid');
+            const btnText = document.getElementById('radarBtnText');
+            
+            if (radarsCollapsed) {
+                grid.classList.add('collapsed');
+                btnText.innerText = "إظهار الرادار";
+            } else {
+                grid.classList.remove('collapsed');
+                btnText.innerText = "إخفاء الرادار";
+            }
+        }
+
+        function startRefreshCycle() {
+            const stepMs = 100;
+            setInterval(() => {
+                remainingTimeMs -= stepMs;
+                if (remainingTimeMs <= 0) {
+                    remainingTimeMs = REFRESH_INTERVAL_MS;
+                    fetchMarketData();
+                }
+
+                const pct = (remainingTimeMs / REFRESH_INTERVAL_MS) * 100;
+                document.getElementById('progressBar').style.width = `${pct}%`;
+                
+                const secs = Math.ceil(remainingTimeMs / 1000);
+                document.getElementById('refreshTimer').innerText = `${secs}ث`;
+            }, stepMs);
+        }
+
+        function toggleFav(sym, event) {
+            event.stopPropagation();
+            if (favorites.includes(sym)) {
+                favorites = favorites.filter(s => s !== sym);
+            } else {
+                favorites.push(sym);
+            }
+            localStorage.setItem('anas_favs', JSON.stringify(favorites));
+            updateRowDOM(sym);
+            applyFilters();
+        }
+
+        function onSliderChange(val) {
+            radarTargetPct = parseFloat(val);
+            document.getElementById('sliderValDisplay').innerText = `${radarTargetPct.toFixed(1)}%`;
+            document.getElementById('pumpLabel').innerText = radarTargetPct.toFixed(1);
+            document.getElementById('dumpLabel').innerText = radarTargetPct.toFixed(1);
+
+            pumpLogs = pumpLogs.filter(item => item.pct >= radarTargetPct);
+            dumpLogs = dumpLogs.filter(item => Math.abs(item.pct) >= radarTargetPct);
+
+            renderRadarUI('pump');
+            renderRadarUI('dump');
+        }
+
+        function toggleAudio() {
+            if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('audioBtn');
+            const icon = document.getElementById('audioIcon');
+            const text = document.getElementById('audioText');
+
+            if (audioEnabled) {
+                btn.classList.add('active');
+                icon.innerText = "🔊";
+                text.innerText = "مفعل";
+                playBeep(880, 'sine', 0.1);
+            } else {
+                btn.classList.remove('active');
+                icon.innerText = "🔇";
+                text.innerText = "الصوت";
+            }
+        }
+
+        function playBeep(freq, type, duration) {
+            if (!audioEnabled || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playToneByState(stateType) {
+            if (!audioEnabled) return;
+            if (stateType === 'whale' || stateType === 'absorption') {
+                playBeep(300, 'sine', 0.2);
+                setTimeout(() => playBeep(450, 'sine', 0.3), 150);
+            } else if (stateType === 'breakout') {
+                playBeep(800, 'triangle', 0.1);
+                setTimeout(() => playBeep(1200, 'triangle', 0.1), 100);
+            } else if (stateType === 'fakeout' || stateType === 'trap') {
+                playBeep(900, 'sawtooth', 0.15);
+                setTimeout(() => playBeep(300, 'sawtooth', 0.25), 120);
+            } else if (stateType === 'pump') {
+                playBeep(600, 'sine', 0.15);
+                setTimeout(() => playBeep(900, 'sine', 0.25), 150);
+            } else if (stateType === 'dump') {
+                playBeep(800, 'sawtooth', 0.15);
+                setTimeout(() => playBeep(400, 'sawtooth', 0.25), 150);
+            }
+        }
+
+        function setMode(modeVal, btnElement) {
+            activeFilters.mode = modeVal;
+            document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            applyFilters();
+        }
+
+        function openAppDirect(sym) {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            const isAndroid = /android/i.test(ua);
+            const targetUrl = `https://www.binance.com/ar/futures/${sym}`;
+
+            if (isAndroid) {
+                window.location.href = `bnc://app/futures/trade?symbol=${sym}`;
+                setTimeout(() => { window.location.href = targetUrl; }, 1200);
+            } else {
+                window.open(targetUrl, '_blank');
+            }
+        }
+
+        async function fetchMarketData() {
+            if (isCoolingDown) return;
+
+            try {
+                const res = await fetch("https://fapi.binance.com/fapi/v1/ticker/24hr");
+                if (res.status === 429) { triggerCooldown(); return; }
+
+                const data = await res.json();
+                const usdtCoins = data.filter(c => c.symbol && c.symbol.endsWith("USDT"));
+
+                let currentActiveSignals = 0;
+
+                usdtCoins.forEach(coin => {
+                    const price = parseFloat(coin.lastPrice);
+                    const vol = parseFloat(coin.quoteVolume);
+                    const high24h = parseFloat(coin.highPrice);
+                    const low24h = parseFloat(coin.lowPrice);
+
+                    if (!store[coin.symbol]) {
+                        store[coin.symbol] = {
+                            symbol: coin.symbol,
+                            price: price,
+                            high24h: high24h,
+                            low24h: low24h,
+                            high15m: price,
+                            low15m: price,
+                            open_15m: 0,
+                            prevChange_15m: 0,
+                            change_15m: 0,
+                            volume: vol,
+                            curKlinesVol: 0,
+                            avgVol: 0,
+                            loggedPump: false,
+                            loggedDump: false,
+                            loggedVol: false
+                        };
+                        createRowDOM(store[coin.symbol]);
+                    } else {
+                        store[coin.symbol].price = price;
+                        store[coin.symbol].high24h = high24h;
+                        store[coin.symbol].low24h = low24h;
+                        store[coin.symbol].volume = vol;
+                        
+                        if (price > store[coin.symbol].high15m) store[coin.symbol].high15m = price;
+                        if (price < store[coin.symbol].low15m) store[coin.symbol].low15m = price;
+
+                        if (store[coin.symbol].open_15m > 0) {
+                            const openPrice = store[coin.symbol].open_15m;
+                            const newChange = ((price - openPrice) / openPrice) * 100;
+                            store[coin.symbol].change_15m = newChange;
+
+                            checkRadarSignal(coin.symbol, newChange);
+                        }
+                    }
+                    
+                    const sig = getSignalBadge(store[coin.symbol]);
+                    if (sig.key !== 'NORMAL') currentActiveSignals++;
+
+                    updateRowDOM(coin.symbol);
+                });
+
+                document.getElementById('activeSignalsCount').innerText = currentActiveSignals;
+                sortExistingRows();
+            } catch (e) {}
+        }
+
+        function checkRadarSignal(sym, newChange) {
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (newChange >= radarTargetPct && !store[sym].loggedPump) {
+                store[sym].loggedPump = true;
+                pumpLogs.unshift({ symbol: sym, pct: newChange, time: timeStr });
+                if (pumpLogs.length > 25) pumpLogs.pop();
+                renderRadarUI('pump');
+                playToneByState('pump');
+            }
+
+            if (newChange <= -radarTargetPct && !store[sym].loggedDump) {
+                store[sym].loggedDump = true;
+                dumpLogs.unshift({ symbol: sym, pct: newChange, time: timeStr });
+                if (dumpLogs.length > 25) dumpLogs.pop();
+                renderRadarUI('dump');
+                playToneByState('dump');
+            }
+        }
+
+        function checkVolumeSpikeSignal(sym, curVol, avgVol) {
+            if (avgVol > 0 && curVol >= (avgVol * 3.0) && !store[sym].loggedVol) {
+                store[sym].loggedVol = true;
+                const ratio = (curVol / avgVol).toFixed(1);
+                volLogs.unshift({ symbol: sym, ratio: ratio });
+                if (volLogs.length > 25) volLogs.pop();
+                renderRadarUI('vol');
+                playToneByState('vol');
+            }
+        }
+
+        function renderRadarUI(type) {
+            if (type === 'pump') {
+                const container = document.getElementById('pumpLogContainer');
+                if (pumpLogs.length === 0) { container.innerHTML = '<span style="font-size: 10px; color: var(--text-muted);">بانتظار حركة صعود...</span>'; return; }
+                container.innerHTML = pumpLogs.map(item => `
+                    <div class="chip">
+                        <div class="chip-clickable" onclick="openAppDirect('${item.symbol}')">
+                            <span>🚀 ${item.symbol}</span>
+                            <span class="green">+${item.pct.toFixed(1)}%</span>
+                        </div>
+                        <button class="btn-remove-chip" onclick="removeSingleChip('pump', '${item.symbol}')">✖</button>
+                    </div>
+                `).join('');
+            } else if (type === 'dump') {
+                const container = document.getElementById('dumpLogContainer');
+                if (dumpLogs.length === 0) { container.innerHTML = '<span style="font-size: 10px; color: var(--text-muted);">بانتظار حركة هبوط...</span>'; return; }
+                container.innerHTML = dumpLogs.map(item => `
+                    <div class="chip">
+                        <div class="chip-clickable" onclick="openAppDirect('${item.symbol}')">
+                            <span>💥 ${item.symbol}</span>
+                            <span class="red">${item.pct.toFixed(1)}%</span>
+                        </div>
+                        <button class="btn-remove-chip" onclick="removeSingleChip('dump', '${item.symbol}')">✖</button>
+                    </div>
+                `).join('');
+            } else {
+                const container = document.getElementById('volLogContainer');
+                if (volLogs.length === 0) { container.innerHTML = '<span style="font-size: 10px; color: var(--text-muted);">بانتظار السيولة...</span>'; return; }
+                container.innerHTML = volLogs.map(item => `
+                    <div class="chip">
+                        <div class="chip-clickable" onclick="openAppDirect('${item.symbol}')">
+                            <span>📊 ${item.symbol}</span>
+                            <span class="blue">${item.ratio}x 🔥</span>
+                        </div>
+                        <button class="btn-remove-chip" onclick="removeSingleChip('vol', '${item.symbol}')">✖</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeSingleChip(type, symbol) {
+            if (type === 'pump') { pumpLogs = pumpLogs.filter(i => i.symbol !== symbol); renderRadarUI('pump'); }
+            else if (type === 'dump') { dumpLogs = dumpLogs.filter(i => i.symbol !== symbol); renderRadarUI('dump'); }
+            else { volLogs = volLogs.filter(i => i.symbol !== symbol); renderRadarUI('vol'); }
+        }
+
+        function clearLogs(type) {
+            if (type === 'pump') { pumpLogs = []; renderRadarUI('pump'); }
+            else if (type === 'dump') { dumpLogs = []; renderRadarUI('dump'); }
+            else { volLogs = []; renderRadarUI('vol'); }
+        }
+
+        async function fetch15mOpensSafe() {
+            if (isCoolingDown) return;
+            const symbols = Object.keys(store);
+            const batchSize = 15;
+            
+            for (let i = 0; i < symbols.length; i += batchSize) {
+                if (isCoolingDown) break;
+                const chunk = symbols.slice(i, i + batchSize);
+                await Promise.all(chunk.map(async (sym) => {
+                    try {
+                        const res = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=15m&limit=5`);
+                        if (res.status === 429) { triggerCooldown(); return; }
+                        const klines = await res.json();
+                        if (klines && klines.length >= 5 && store[sym]) {
+                            const curK = klines[klines.length - 1];
+                            const prevK = klines[klines.length - 2];
+                            
+                            const openPrice = parseFloat(curK[1]);
+                            const highPrice = parseFloat(curK[2]);
+                            const lowPrice = parseFloat(curK[3]);
+                            const prevOpen = parseFloat(prevK[1]);
+                            const prevClose = parseFloat(prevK[4]);
+
+                            const curVol = parseFloat(curK[7]);
+                            
+                            let sumVol = 0;
+                            for(let j = 0; j < 4; j++) { sumVol += parseFloat(klines[j][7]); }
+                            const avgVol = sumVol / 4;
+
+                            store[sym].open_15m = openPrice;
+                            store[sym].high15m = highPrice;
+                            store[sym].low15m = lowPrice;
+                            store[sym].curKlinesVol = curVol;
+                            store[sym].avgVol = avgVol;
+                            store[sym].prevChange_15m = ((prevClose - prevOpen) / prevOpen) * 100;
+
+                            if (openPrice > 0) {
+                                store[sym].change_15m = ((store[sym].price - openPrice) / openPrice) * 100;
+                            }
+
+                            checkVolumeSpikeSignal(sym, curVol, avgVol);
+                            updateRowDOM(sym);
+                        }
+                    } catch (e) {}
+                }));
+                await new Promise(r => setTimeout(r, 60));
+            }
+            sortExistingRows();
+        }
+
+        function triggerCooldown() {
+            isCoolingDown = true;
+            setTimeout(() => { isCoolingDown = false; }, 60000);
+        }
+
+        function createRowDOM(data) {
+            const tbody = document.getElementById('alertTable');
+            const tr = document.createElement('tr');
+            tr.id = `row-${data.symbol}`;
+
+            tr.innerHTML = `
+                <td>
+                    <span class="star-btn ${favorites.includes(data.symbol) ? 'fav' : ''}" onclick="toggleFav('${data.symbol}', event)">⭐</span>
+                    <span onclick="openAppDirect('${data.symbol}')" class="symbol-text">${data.symbol}</span>
+                </td>
+                <td class="cell-price">$${data.price}</td>
+                <td class="col-15m cell-15m">${formatPct(data.change_15m)}</td>
+                <td class="cell-status">${getSignalBadge(data).html}</td>
+                <td class="cell-vol">$${Math.round(data.volume).toLocaleString()}</td>
+                <td>
+                    <button onclick="openAppDirect('${data.symbol}')" class="btn-trade">تداول 🔗</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function updateRowDOM(sym) {
+            const tr = document.getElementById(`row-${sym}`);
+            const data = store[sym];
+            if (!tr || !data) return;
+
+            const signalInfo = getSignalBadge(data);
+
+            const isFav = favorites.includes(sym);
+            const matchesSearch = activeFilters.search === '' || data.symbol.includes(activeFilters.search);
+            
+            let matchesMode = true;
+            if (activeFilters.mode === 'fav') matchesMode = isFav;
+            else if (activeFilters.mode === 'up') matchesMode = data.change_15m >= 0;
+            else if (activeFilters.mode === 'down') matchesMode = data.change_15m <= 0;
+
+            let matchesStatus = true;
+            if (activeFilters.status === 'SIGNALS_ONLY') {
+                matchesStatus = signalInfo.key !== 'NORMAL';
+            } else if (activeFilters.status !== 'ALL') {
+                matchesStatus = signalInfo.key === activeFilters.status;
+            }
+
+            tr.style.display = (matchesSearch && matchesMode && matchesStatus) ? '' : 'none';
+
+            const starEl = tr.querySelector('.star-btn');
+            if (isFav) starEl.classList.add('fav'); else starEl.classList.remove('fav');
+
+            tr.querySelector('.cell-price').innerText = `$${data.price}`;
+            tr.querySelector('.cell-15m').innerHTML = formatPct(data.change_15m);
+            tr.querySelector('.cell-status').innerHTML = signalInfo.html;
+            tr.querySelector('.cell-vol').innerText = `$${Math.round(data.volume).toLocaleString()}`;
+        }
+
+        /* 🎯 منطق تحديد الحالة وتطبيق التسميات الجديدة */
+        function getSignalBadge(data) {
+            const val = data.change_15m;
+            const prevVal = data.prevChange_15m;
+            const price = data.price;
+            const high = data.high24h;
+            const low = data.low24h;
+
+            const open = data.open_15m;
+            const high15m = data.high15m;
+            const low15m = data.low15m;
+            
+            const candleBody = Math.abs(price - open);
+            const upperWick = high15m - Math.max(open, price);
+            const lowerWick = Math.min(open, price) - low15m;
+
+            // ⚠️ 1. كسر وهمي ومصايد
+            if (data.avgVol > 0 && data.curKlinesVol >= (data.avgVol * 2.2) && upperWick > (candleBody * 2.2) && val > 0.5) {
+                return { key: 'FAKEOUT', html: `<span class="badge-status bg-fakeout">⚠️ كسر وهمي!</span>` };
+            }
+            if (data.avgVol > 0 && data.curKlinesVol >= (data.avgVol * 2.2) && lowerWick > (candleBody * 2.2) && val < -0.5) {
+                return { key: 'TRAP', html: `<span class="badge-status bg-trap">🪤 مصيدة دببة</span>` };
+            }
+
+            // 💥 2. انهيار وانفجار حاد
+            if (val <= -3.0) return { key: 'DUMP_SEVERE', html: `<span class="badge-status bg-dump">💥 انهيار هابط حاد</span>` };
+            if (val >= 3.0) return { key: 'PUMP_SEVERE', html: `<span class="badge-status bg-pump">🚀 انفجار صاعد حاد</span>` };
+
+            // 🔻 3. بيع وشراء مكثف
+            if (val <= -1.2) return { key: 'DUMP_HEAVY', html: `<span class="badge-status bg-dump">🔻 بيع مكثف</span>` };
+            if (val >= 1.2) return { key: 'PUMP_HEAVY', html: `<span class="badge-status bg-pump">🔥 شراء قوي</span>` };
+
+            // 🛡️ 4. امتصاص بيعي وتجميع حيتان
+            if (data.avgVol > 0 && data.curKlinesVol >= (data.avgVol * 2.5) && val < -0.2 && lowerWick > candleBody) {
+                return { key: 'ABSORPTION', html: `<span class="badge-status bg-absorption">🛡️ امتصاص بيعي</span>` };
+            }
+            if (data.avgVol > 0 && data.curKlinesVol >= (data.avgVol * 2.5) && Math.abs(val) < 0.5) {
+                return { key: 'WHALE', html: `<span class="badge-status bg-whale">🐋 تجميع حيتان</span>` };
+            }
+
+            // 🎯 5. اختراق وكسر قيعان
+            if (high > 0 && price >= high) return { key: 'BREAKOUT', html: `<span class="badge-status bg-breakout">🎯 اختراق قمة</span>` };
+            if (low > 0 && price <= low) return { key: 'BREAKDOWN', html: `<span class="badge-status bg-breakdown">🩸 كسر قاع</span>` };
+
+            // 🔀 6. ارتدادات الاتجاه
+            if (prevVal <= -1.5 && val >= 1.0) return { key: 'REVERSAL', html: `<span class="badge-status bg-reversal-up">🔀 ارتداد صاعد</span>` };
+            if (prevVal >= 1.5 && val <= -1.0) return { key: 'REVERSAL', html: `<span class="badge-status bg-reversal-down">🔀 ارتداد هابط</span>` };
+
+            // ⚠️ 7. تشبع شرائي وبيعي
+            if (val >= 7.0) return { key: 'OVERBOUGHT', html: `<span class="badge-status bg-overbought">⚠️ تشبع شرائي</span>` };
+            if (val <= -7.0) return { key: 'OVERSOLD', html: `<span class="badge-status bg-oversold">⚠️ تشبع بيعي</span>` };
+
+            // 📊 8. سيولة وضغط
+            if (data.loggedVol) return { key: 'VOLUME', html: `<span class="badge-status bg-vol">📊 سيولة (${(data.curKlinesVol/data.avgVol).toFixed(1)}x)</span>` };
+            if (Math.abs(val) <= 0.2) return { key: 'SQUEEZE', html: `<span class="badge-status bg-squeeze">🗜️ ضغط سعري</span>` };
+
+            return { key: 'NORMAL', html: `<span class="badge-status bg-normal">خمول</span>` };
+        }
+
+        function formatPct(val) {
+            const cls = val >= 0 ? 'green' : 'red';
+            const sign = val >= 0 ? '+' : '';
+            return `<span class="${cls}">${sign}${val.toFixed(2)}%</span>`;
+        }
+
+        function sortExistingRows() {
+            const tableBody = document.getElementById('alertTable');
+            const rows = Array.from(tableBody.children);
+
+            rows.sort((a, b) => {
+                const symA = a.id.replace('row-', '');
+                const symB = b.id.replace('row-', '');
+                
+                const favA = favorites.includes(symA) ? 1 : 0;
+                const favB = favorites.includes(symB) ? 1 : 0;
+                if (favA !== favB) return favB - favA;
+
+                const valA = store[symA] ? store[symA][currentSortField] : 0;
+                const valB = store[symB] ? store[symB][currentSortField] : 0;
+                return currentSortDirection === 'desc' ? valB - valA : valA - valB;
+            });
+
+            rows.forEach(row => tableBody.appendChild(row));
+        }
+
+        function changeSort(field) {
+            if (currentSortField === field) {
+                currentSortDirection = currentSortDirection === 'desc' ? 'asc' : 'desc';
+            } else {
+                currentSortField = field;
+                currentSortDirection = 'desc';
+            }
+            sortExistingRows();
+        }
+
+        function applyFilters() {
+            activeFilters.search = document.getElementById('searchInput')?.value.trim().toUpperCase() || '';
+            activeFilters.status = document.getElementById('statusFilterSelect')?.value || 'ALL';
+            Object.keys(store).forEach(sym => updateRowDOM(sym));
+            sortExistingRows();
+        }
+
+        function startCandleTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const remMinutes = 14 - (now.getMinutes() % 15);
+                const remSeconds = 59 - now.getSeconds();
+                const timerStr = `${String(remMinutes).padStart(2, '0')}:${String(remSeconds).padStart(2, '0')}`;
+
+                document.getElementById('miniCandleTimer').innerText = timerStr;
+
+                if (remMinutes === 0 && remSeconds === 0) {
+                    Object.keys(store).forEach(k => {
+                        store[k].loggedPump = false;
+                        store[k].loggedDump = false;
+                        store[k].loggedVol = false;
+                    });
+                    fetch15mOpensSafe();
+                }
+            }, 1000);
+        }
+
+        async function init() {
+            await fetchMarketData();
+            fetch15mOpensSafe();
+            startCandleTimer();
+            startRefreshCycle();
+        }
+
+        init();
+    </script>
+</body>
+</html>
